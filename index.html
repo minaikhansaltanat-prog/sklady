@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-ru="Система управления складом — Max Snyz" data-kz="Қойма басқару жүйесі — Max Snyz">Система управления складом — Max Snyz</title>
+<style>
+  :root {
+    --navy: #0F172A;
+    --blue: #1E3A8A;
+    --blue2: #2563EB;
+    --amber: #F59E0B;
+    --amber2: #D97706;
+    --green: #10B981;
+    --red: #EF4444;
+    --gray: #64748B;
+    --light: #F8FAFC;
+    --white: #FFFFFF;
+    --border: #E2E8F0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1E293B; background: #fff; }
+
+  /* LANG SWITCH */
+  .lang-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: rgba(15,23,42,0.97); backdrop-filter: blur(8px); }
+  .lang-inner { max-width: 1100px; margin: 0 auto; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .logo-sm { color: var(--amber); font-weight: 800; font-size: 18px; letter-spacing: 1px; text-decoration: none; }
+  .logo-sm span { color: #fff; }
+  .lang-btns { display: flex; gap: 6px; }
+  .lang-btn { padding: 5px 16px; border-radius: 20px; border: 2px solid transparent; font-size: 13px; font-weight: 700; cursor: pointer; transition: all .2s; letter-spacing: .5px; }
+  .lang-btn.ru { background: var(--amber); color: #000; border-color: var(--amber); }
+  .lang-btn.kz { background: transparent; color: #aaa; border-color: #333; }
+  .lang-btn.kz.active { background: var(--amber); color: #000; border-color: var(--amber); }
+  .lang-btn.ru.active { background: var(--amber); color: #000; }
+  .lang-btn.ru:not(.active) { background: transparent; color: #aaa; border-color: #333; }
+  nav-links { display: flex; gap: 24px; }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 60%, #1e2f6b 100%); color: #fff; padding: 130px 24px 90px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232563EB' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+  .hero-badge { display: inline-block; background: rgba(245,158,11,0.15); border: 1px solid var(--amber); color: var(--amber); padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; letter-spacing: 1px; margin-bottom: 24px; }
+  .hero h1 { font-size: clamp(28px, 5vw, 54px); font-weight: 900; line-height: 1.15; margin-bottom: 20px; }
+  .hero h1 span { color: var(--amber); }
+  .hero p.sub { font-size: clamp(15px, 2vw, 20px); color: #94A3B8; max-width: 680px; margin: 0 auto 36px; line-height: 1.7; }
+  .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: var(--amber); color: #000; padding: 14px 34px; border-radius: 8px; font-size: 16px; font-weight: 800; text-decoration: none; transition: all .2s; display: inline-block; }
+  .btn-primary:hover { background: var(--amber2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,158,11,0.35); }
+  .btn-outline { background: transparent; color: #fff; padding: 14px 34px; border-radius: 8px; font-size: 16px; font-weight: 700; text-decoration: none; border: 2px solid rgba(255,255,255,0.3); transition: all .2s; display: inline-block; }
+  .btn-outline:hover { border-color: #fff; background: rgba(255,255,255,0.08); }
+  .hero-stats { display: flex; justify-content: center; gap: 48px; margin-top: 60px; flex-wrap: wrap; }
+  .hero-stat { text-align: center; }
+  .hero-stat .num { font-size: 40px; font-weight: 900; color: var(--amber); line-height: 1; }
+  .hero-stat .label { font-size: 13px; color: #64748B; margin-top: 4px; }
+
+  /* SECTION */
+  .section { padding: 80px 24px; }
+  .section.gray { background: var(--light); }
+  .section.dark { background: var(--navy); color: #fff; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-badge { display: inline-block; background: rgba(37,99,235,0.1); color: var(--blue2); padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px; }
+  .section.dark .section-badge { background: rgba(245,158,11,0.12); color: var(--amber); }
+  h2.section-title { font-size: clamp(22px, 4vw, 38px); font-weight: 900; margin-bottom: 14px; line-height: 1.2; }
+  h2.section-title span { color: var(--blue2); }
+  .section.dark h2.section-title span { color: var(--amber); }
+  .section-sub { color: var(--gray); font-size: 16px; max-width: 640px; line-height: 1.7; margin-bottom: 48px; }
+  .section.dark .section-sub { color: #94A3B8; }
+
+  /* PROBLEMS */
+  .problems-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .problem-card { background: #fff; border-radius: 12px; padding: 28px; border: 1px solid var(--border); position: relative; overflow: hidden; transition: all .25s; }
+  .problem-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--red), #F97316); }
+  .problem-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.1); }
+  .problem-icon { font-size: 32px; margin-bottom: 14px; }
+  .problem-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; color: #1E293B; }
+  .problem-card p { font-size: 14px; color: var(--gray); line-height: 1.6; }
+  .problem-card .cost { margin-top: 12px; padding: 6px 12px; background: #FEF2F2; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--red); display: inline-block; }
+
+  /* SOLUTION */
+  .solution-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .sol-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 24px; transition: all .2s; }
+  .sol-card:hover { background: rgba(255,255,255,0.09); border-color: var(--amber); }
+  .sol-icon { font-size: 28px; margin-bottom: 12px; }
+  .sol-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; color: #fff; }
+  .sol-card p { font-size: 13px; color: #94A3B8; line-height: 1.6; }
+
+  /* COMPARISON */
+  .compare-table { width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+  .compare-table th { padding: 18px 20px; text-align: center; font-size: 16px; font-weight: 800; }
+  .compare-table th:first-child { text-align: left; background: #F1F5F9; }
+  .compare-table th.bad { background: #FEF2F2; color: #DC2626; }
+  .compare-table th.good { background: var(--blue); color: #fff; }
+  .compare-table td { padding: 14px 20px; border-bottom: 1px solid var(--border); font-size: 14px; text-align: center; }
+  .compare-table td:first-child { text-align: left; font-weight: 600; color: #1E293B; background: var(--light); }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table tr:nth-child(odd) td:not(:first-child) { background: rgba(37,99,235,0.02); }
+  .bad-val { color: #DC2626; font-weight: 700; }
+  .good-val { color: var(--green); font-weight: 700; }
+  .check { color: var(--green); font-size: 18px; }
+  .cross { color: var(--red); font-size: 18px; }
+
+  /* TIMELINE */
+  .steps { display: flex; gap: 0; flex-wrap: nowrap; overflow-x: auto; }
+  .step { flex: 1; min-width: 200px; text-align: center; padding: 24px 16px; position: relative; }
+  .step::after { content: '→'; position: absolute; right: -10px; top: 24px; font-size: 22px; color: var(--amber); font-weight: 900; z-index: 1; }
+  .step:last-child::after { display: none; }
+  .step-num { width: 52px; height: 52px; border-radius: 50%; background: var(--amber); color: #000; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+  .step-week { font-size: 12px; font-weight: 700; color: var(--blue2); background: #DBEAFE; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; display: inline-block; }
+  .step h3 { font-size: 15px; font-weight: 800; margin-bottom: 8px; color: #1E293B; }
+  .step p { font-size: 12px; color: var(--gray); line-height: 1.6; }
+
+  /* WHY US */
+  .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width: 640px) { .why-grid { grid-template-columns: 1fr; } }
+  .why-card { background: #fff; border-radius: 12px; padding: 28px; border: 1px solid var(--border); display: flex; gap: 16px; align-items: flex-start; }
+  .why-icon { width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, var(--blue), var(--blue2)); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .why-card h3 { font-size: 15px; font-weight: 800; margin-bottom: 6px; color: #1E293B; }
+  .why-card p { font-size: 13px; color: var(--gray); line-height: 1.6; }
+
+  /* SPEED BANNER */
+  .speed-banner { background: linear-gradient(135deg, var(--amber), #F97316); border-radius: 16px; padding: 40px; text-align: center; margin: 48px 0 0; }
+  .speed-banner h3 { font-size: clamp(20px, 4vw, 34px); font-weight: 900; color: #000; margin-bottom: 12px; }
+  .speed-banner p { font-size: 16px; color: rgba(0,0,0,0.7); max-width: 560px; margin: 0 auto; }
+  .speed-vs { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 24px; flex-wrap: wrap; }
+  .speed-block { text-align: center; }
+  .speed-block .num { font-size: 52px; font-weight: 900; line-height: 1; }
+  .speed-block.bad .num { color: rgba(0,0,0,0.4); text-decoration: line-through; }
+  .speed-block.good .num { color: #000; }
+  .speed-block small { font-size: 13px; font-weight: 700; color: rgba(0,0,0,0.6); }
+  .vs-arrow { font-size: 32px; font-weight: 900; color: rgba(0,0,0,0.5); }
+
+  /* CTA */
+  .cta-section { background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%); padding: 80px 24px; text-align: center; color: #fff; }
+  .cta-section h2 { font-size: clamp(24px, 4vw, 42px); font-weight: 900; margin-bottom: 14px; }
+  .cta-section p { font-size: 17px; color: #94A3B8; max-width: 560px; margin: 0 auto 36px; line-height: 1.7; }
+  .cta-contacts { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 36px; }
+  .btn-whatsapp { display: inline-flex; align-items: center; gap: 12px; background: #25D366; color: #fff; padding: 16px 40px; border-radius: 50px; font-size: 18px; font-weight: 800; text-decoration: none; margin-top: 32px; margin-bottom: 8px; transition: all .25s; box-shadow: 0 6px 28px rgba(37,211,102,0.4); }
+  .btn-whatsapp:hover { background: #1ebe5d; transform: translateY(-3px); box-shadow: 0 12px 36px rgba(37,211,102,0.5); }
+  .btn-whatsapp .wa-num { font-size: 14px; font-weight: 600; opacity: .85; border-left: 1px solid rgba(255,255,255,0.4); padding-left: 12px; margin-left: 4px; }
+  .contact-pill { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 40px; padding: 12px 24px; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; transition: all .2s; }
+  .contact-pill:hover { background: rgba(255,255,255,0.14); border-color: var(--amber); color: var(--amber); }
+  .contact-pill .ico { font-size: 20px; }
+
+  /* FOOTER */
+  footer { background: #020617; color: #475569; padding: 28px 24px; text-align: center; font-size: 13px; }
+  footer a { color: var(--amber); text-decoration: none; }
+
+  /* UTILS */
+  .text-center { text-align: center; }
+  .mt-8 { margin-top: 8px; }
+  .mt-16 { margin-top: 16px; }
+  .mt-32 { margin-top: 32px; }
+  .mb-32 { margin-bottom: 32px; }
+  .lang-content { transition: opacity .2s ease; }
+
+  @media(max-width: 768px) {
+    .hero { padding: 110px 16px 60px; }
+    .hero-stats { gap: 24px; }
+    .section { padding: 56px 16px; }
+    .steps { flex-direction: column; }
+    .step::after { content: '↓'; right: auto; left: 50%; top: auto; bottom: -18px; transform: translateX(-50%); }
+    .step { min-width: unset; }
+    .lang-inner { padding: 10px 16px; }
+    .compare-table { font-size: 12px; }
+    .compare-table td, .compare-table th { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="lang-bar">
+  <div class="lang-inner">
+    <a href="#" class="logo-sm">MAX<span>SNYZ</span></a>
+    <div class="lang-btns">
+      <button class="lang-btn ru active" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn kz" onclick="setLang('kz')">ҚАЗ</button>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge" data-ru="💡 Разработка под ключ" data-kz="💡 Кілт бойынша әзірлеу">💡 Разработка под ключ</div>
+    <h1>
+      <span class="t" data-ru="Управляй всем складом" data-kz="Бүкіл қоймаңды">Управляй всем складом</span><br>
+      <span class="t" data-ru="с одного экрана" data-kz="бір экраннан басқар"></span>
+    </h1>
+    <p class="sub t" data-ru="Собственная система учёта и управления складом — без ежемесячных подписок, без лишнего функционала. Именно под ваш склад. Сдаём за 1 месяц." data-kz="Жеке есеп жүргізу және қойма басқару жүйесі — айлық жазылымсыз, артық функционалсыз. Нақты сіздің қоймаңызға арналған. 1 айда тапсырамыз.">
+      Собственная система учёта и управления складом — без ежемесячных подписок, без лишнего функционала. Именно под ваш склад. Сдаём за 1 месяц.
+    </p>
+    <div class="hero-cta">
+      <a href="#cta" class="btn-primary t" data-ru="Получить коммерческое предложение" data-kz="Коммерциялық ұсыныс алу">Получить коммерческое предложение</a>
+      <a href="#problems" class="btn-outline t" data-ru="Узнать подробнее" data-kz="Толығырақ білу">Узнать подробнее</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="num">16+</div>
+        <div class="label t" data-ru="лет в разработке" data-kz="жыл тәжірибе">лет в разработке</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">50+</div>
+        <div class="label t" data-ru="сданных проектов" data-kz="тапсырылған жоба">сданных проектов</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">1</div>
+        <div class="label t" data-ru="месяц — срок сдачи MVP" data-kz="ай ішінде MVP дайын">месяц — срок сдачи MVP</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">0₸</div>
+        <div class="label t" data-ru="подписки после запуска" data-kz="жазылым ақысы жоқ">подписки после запуска</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMS -->
+<section class="section gray" id="problems">
+  <div class="container">
+    <div class="text-center mb-32">
+      <span class="section-badge t" data-ru="⚠️ ПРОБЛЕМЫ СКЛАДОВ" data-kz="⚠️ ҚОЙМАЛАРДЫҢ МӘСЕЛЕЛЕРІ">⚠️ ПРОБЛЕМЫ СКЛАДОВ</span>
+      <h2 class="section-title">
+        <span class="t" data-ru="Почему складской учёт" data-kz="Неліктен қойма есебі">Почему складской учёт</span><br>
+        <span class="t" data-ru="превращается в хаос" data-kz="хаосқа айналады">превращается в хаос</span>
+      </h2>
+      <p class="section-sub t" data-ru="Каждый день без нормальной системы — это деньги, время и нервы. Вот что происходит в большинстве складов прямо сейчас." data-kz="Қалыпты жүйесіз өткізген әр күн — бұл ақша, уақыт және жүйке. Қазір қоймалардың көпшілігінде осылай болып жатыр.">
+        Каждый день без нормальной системы — это деньги, время и нервы. Вот что происходит в большинстве складов прямо сейчас.
+      </p>
+    </div>
+    <div class="problems-grid">
+      <div class="problem-card">
+        <div class="problem-icon">📋</div>
+        <h3 class="t" data-ru="Ручной учёт и ошибки" data-kz="Қолмен есеп және қателіктер">Ручной учёт и ошибки</h3>
+        <p class="t" data-ru="Excel-таблицы, бумажные журналы, «звони Асхату — он знает где». Ошибки в остатках, пересортица, потери." data-kz="Excel кестелері, қағаз журналдар, «Асқатқа қоңырау шал — ол біледі». Қалдықтардағы қателіктер, шатасу, жоғалту.">Excel-таблицы, бумажные журналы, «звони Асхату — он знает где». Ошибки в остатках, пересортица, потери.</p>
+        <span class="cost t" data-ru="💸 Потери до 15% от оборота" data-kz="💸 Айналымның 15%-на дейін шығын">💸 Потери до 15% от оборота</span>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🔍</div>
+        <h3 class="t" data-ru="Нет реального остатка" data-kz="Нақты қалдық белгісіз">Нет реального остатка</h3>
+        <p class="t" data-ru="Сколько товара на складе — никто точно не знает. Узнают только при инвентаризации раз в квартал, или когда клиент уже ждёт." data-kz="Қоймада қанша тауар бар — ешкім нақты білмейді. Тек тоқсандық инвентаризацияда немесе клиент күтіп тұрғанда білінеді.">Сколько товара на складе — никто точно не знает. Узнают только при инвентаризации раз в квартал, или когда клиент уже ждёт.</p>
+        <span class="cost t" data-ru="⏱ Инвентаризация — 2-3 рабочих дня" data-kz="⏱ Инвентаризация — 2-3 жұмыс күні">⏱ Инвентаризация — 2-3 рабочих дня</span>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🚨</div>
+        <h3 class="t" data-ru="Хищения и пересортица" data-kz="Ұрлық және шатасу">Хищения и пересортица</h3>
+        <p class="t" data-ru="Без трекинга движений невозможно понять, куда делись товары. Никто не несёт ответственности, потому что нет истории." data-kz="Қозғалысты бақылаусыз тауарлардың қайда кеткенін анықтау мүмкін емес. Тарих жоқ болғандықтан ешкім жауап бермейді.">Без трекинга движений невозможно понять, куда делись товары. Никто не несёт ответственности, потому что нет истории.</p>
+        <span class="cost t" data-ru="🔒 Невозможно провести аудит" data-kz="🔒 Аудит жүргізу мүмкін емес">🔒 Невозможно провести аудит</span>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🏷️</div>
+        <h3 class="t" data-ru="Нет истории движения" data-kz="Қозғалыс тарихы жоқ">Нет истории движения</h3>
+        <p class="t" data-ru="Кто принял, кто отпустил, какая партия, какой поставщик — всё это теряется. При разногласиях с клиентом доказать нечем." data-kz="Кім қабылдады, кім шығарды, қай партия, қай жеткізуші — бәрі жоғалады. Клиентпен келіспеушілік болса дәлелдейтін ештеңе жоқ.">Кто принял, кто отпустил, какая партия, какой поставщик — всё это теряется. При разногласиях с клиентом доказать нечем.</p>
+        <span class="cost t" data-ru="📁 История — только в голове у кладовщика" data-kz="📁 Тарих — тек қоймашының басында">📁 История — только в голове у кладовщика</span>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">💰</div>
+        <h3 class="t" data-ru="Дорогие универсальные системы" data-kz="Қымбат, жалпыға арналған жүйелер">Дорогие универсальные системы</h3>
+        <p class="t" data-ru="1С, WMS-системы, SaaS-подписки стоят 50 000–500 000₸ в месяц. Платишь постоянно — за функции, которые тебе не нужны." data-kz="1С, WMS жүйелер, SaaS жазылымдар айына 50 000–500 000₸ тұрады. Сізге қажет емес функциялар үшін үнемі төлейсіз.">1С, WMS-системы, SaaS-подписки стоят 50 000–500 000₸ в месяц. Платишь постоянно — за функции, которые тебе не нужны.</p>
+        <span class="cost t" data-ru="💸 За 3 года = стоимость 3 новых систем" data-kz="💸 3 жылда = 3 жаңа жүйенің құны">💸 За 3 года = стоимость 3 новых систем</span>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">📱</div>
+        <h3 class="t" data-ru="Нет мобильного доступа" data-kz="Мобильді кіру жоқ">Нет мобильного доступа</h3>
+        <p class="t" data-ru="Руководитель не может проверить склад с телефона. Кладовщик не может принять товар без бумаги. Всё — только за компьютером." data-kz="Жетекші телефоннан қойманы тексере алмайды. Қоймашы қағазсыз тауарды қабылдай алмайды. Бәрі — тек компьютерде.">Руководитель не может проверить склад с телефона. Кладовщик не может принять товар без бумаги. Всё — только за компьютером.</p>
+        <span class="cost t" data-ru="⏱ +2 часа в день на бумажную работу" data-kz="⏱ Қағаз жұмысына күніне +2 сағат">⏱ +2 часа в день на бумажную работу</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="section dark" id="solution">
+  <div class="container">
+    <div class="text-center mb-32">
+      <span class="section-badge t" data-ru="✅ РЕШЕНИЕ" data-kz="✅ ШЕШІМ">✅ РЕШЕНИЕ</span>
+      <h2 class="section-title">
+        <span class="t" data-ru="Ваша система — один раз" data-kz="Сіздің жүйеңіз — бір рет">Ваша система — один раз</span><br>
+        <span class="t" data-ru="под ваш склад" data-kz="сіздің қоймаңызға арналған">под ваш склад</span>
+      </h2>
+      <p class="section-sub t" data-ru="Разрабатываем с нуля систему управления складом — с теми функциями, которые нужны именно вам. Никаких лишних модулей, никаких ежемесячных платежей." data-kz="Нөлден бастап қойма басқару жүйесін жасаймыз — нақты сізге қажет функциялармен. Артық модульдер жоқ, айлық төлемдер жоқ.">
+        Разрабатываем с нуля систему управления складом — с теми функциями, которые нужны именно вам. Никаких лишних модулей, никаких ежемесячных платежей.
+      </p>
+    </div>
+    <div class="solution-grid">
+      <div class="sol-card">
+        <div class="sol-icon">📊</div>
+        <h3 class="t" data-ru="Дашборд в реальном времени" data-kz="Нақты уақыт дашборды">Дашборд в реальном времени</h3>
+        <p class="t" data-ru="Остатки, приходы, расходы, оборачиваемость — всё на одном экране. Обновление мгновенно." data-kz="Қалдықтар, кіріс, шығыс, айналым — бәрі бір экранда. Жаңарту лезде.">Остатки, приходы, расходы, оборачиваемость — всё на одном экране. Обновление мгновенно.</p>
+      </div>
+      <div class="sol-card">
+        <div class="sol-icon">📦</div>
+        <h3 class="t" data-ru="Приём и отгрузка" data-kz="Қабылдау және жеткізу">Приём и отгрузка</h3>
+        <p class="t" data-ru="Штрихкоды, QR-коды, сканирование с телефона. Каждое движение фиксируется с датой, временем и ответственным." data-kz="Штрих-кодтар, QR-кодтар, телефоннан сканерлеу. Әр қозғалыс күн, уақыт және жауапты тұлғамен тіркеледі.">Штрихкоды, QR-коды, сканирование с телефона. Каждое движение фиксируется с датой, временем и ответственным.</p>
+      </div>
+      <div class="sol-card">
+        <div class="sol-icon">🔔</div>
+        <h3 class="t" data-ru="Уведомления и алерты" data-kz="Хабарламалар мен ескертулер">Уведомления и алерты</h3>
+        <p class="t" data-ru="Товар заканчивается — система сама уведомит. Минимальный остаток установили сами. Пуш на телефон, email или Telegram." data-kz="Тауар таусылып жатыр — жүйе өзі хабарлайды. Минималды қалдықты өзіңіз белгілейсіз. Телефонға, email-ге немесе Telegram-ға пуш.">Товар заканчивается — система сама уведомит. Минимальный остаток установили сами. Пуш на телефон, email или Telegram.</p>
+      </div>
+      <div class="sol-card">
+        <div class="sol-icon">👥</div>
+        <h3 class="t" data-ru="Роли и доступы" data-kz="Рөлдер мен рұқсаттар">Роли и доступы</h3>
+        <p class="t" data-ru="Кладовщик видит только свою зону. Менеджер — заказы. Директор — всю аналитику. Никаких лишних прав, никаких утечек." data-kz="Қоймашы тек өз аймағын көреді. Менеджер — тапсырыстарды. Директор — толық аналитиканы. Артық рұқсат жоқ, ақпарат ағып кетпейді.">Кладовщик видит только свою зону. Менеджер — заказы. Директор — всю аналитику. Никаких лишних прав, никаких утечек.</p>
+      </div>
+      <div class="sol-card">
+        <div class="sol-icon">📈</div>
+        <h3 class="t" data-ru="Аналитика и отчёты" data-kz="Аналитика және есептер">Аналитика и отчёты</h3>
+        <p class="t" data-ru="Оборачиваемость, топ товаров, история по поставщикам, расходы по периодам. Выгрузка в Excel одной кнопкой." data-kz="Айналым, топ тауарлар, жеткізушілер бойынша тарих, кезең бойынша шығыстар. Бір батырмамен Excel-ге шығару.">Оборачиваемость, топ товаров, история по поставщикам, расходы по периодам. Выгрузка в Excel одной кнопкой.</p>
+      </div>
+      <div class="sol-card">
+        <div class="sol-icon">📱</div>
+        <h3 class="t" data-ru="Мобильный доступ" data-kz="Мобильді кіру">Мобильный доступ</h3>
+        <p class="t" data-ru="Веб-приложение работает на любом устройстве. Проверяй склад с телефона, принимай товар на планшет — без установки приложений." data-kz="Веб-қосымша кез келген құрылғыда жұмыс істейді. Телефоннан қойманы тексер, планшеттен тауар қабылда — қосымша орнатусыз.">Веб-приложение работает на любом устройстве. Проверяй склад с телефона, принимай товар на планшет — без установки приложений.</p>
+      </div>
+      <div class="sol-card">
+        <div class="sol-icon">🔎</div>
+        <h3 class="t" data-ru="История каждого товара" data-kz="Әр тауардың тарихы">История каждого товара</h3>
+        <p class="t" data-ru="Кто принял, когда, с какой накладной, кто отпустил. Полный аудит за любой период — в пару кликов." data-kz="Кім қабылдады, қашан, қай жүкқұжатпен, кім берді. Кез келген кезең үшін толық аудит — бірнеше клик.">Кто принял, когда, с какой накладной, кто отпустил. Полный аудит за любой период — в пару кликов.</p>
+      </div>
+      <div class="sol-card">
+        <div class="sol-icon">🏭</div>
+        <h3 class="t" data-ru="Под ваш склад" data-kz="Сіздің қоймаңызға арналған">Под ваш склад</h3>
+        <p class="t" data-ru="Ячейки, секции, зоны — настраиваем под вашу структуру. Не вы подстраиваетесь под систему, а система — под вас." data-kz="Ұяшықтар, секциялар, аймақтар — сіздің құрылымыңызға бейімдейміз. Жүйеге бейімделмейсіз — жүйе сізге бейімделеді.">Ячейки, секции, зоны — настраиваем под вашу структуру. Не вы подстраиваетесь под систему, а система — под вас.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-32">
+      <span class="section-badge t" data-ru="📊 СРАВНЕНИЕ" data-kz="📊 САЛЫСТЫРУ">📊 СРАВНЕНИЕ</span>
+      <h2 class="section-title">
+        <span class="t" data-ru="Подписка каждый месяц" data-kz="Ай сайын жазылым">Подписка каждый месяц</span><br>
+        <span class="t" data-ru="или своя система — один раз?" data-kz="немесе өз жүйең — бір рет?">или своя система — один раз?</span>
+      </h2>
+      <p class="section-sub t" data-ru="За 3 года подписки на готовые системы вы заплатите столько же, сколько стоит ваша собственная система. Только подписка никогда не станет вашей." data-kz="3 жыл бойы дайын жүйелерге жазылым ақысын төлесеңіз, өз жүйеңізбен бірдей ақша жұмсайсыз. Тек жазылым ешқашан сіздікі болмайды.">
+        За 3 года подписки на готовые системы вы заплатите столько же, сколько стоит ваша собственная система. Только подписка никогда не станет вашей.
+      </p>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th class="t" data-ru="Критерий" data-kz="Критерий">Критерий</th>
+          <th class="bad t" data-ru="❌ Готовая SaaS-система" data-kz="❌ Дайын SaaS жүйесі">❌ Готовая SaaS-система</th>
+          <th class="good t" data-ru="✅ Ваша система (Max Snyz)" data-kz="✅ Сіздің жүйеңіз (Max Snyz)">✅ Ваша система (Max Snyz)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="t" data-ru="Стоимость в месяц" data-kz="Айлық шығын">Стоимость в месяц</td>
+          <td><span class="bad-val">50 000 – 500 000₸/мес</span></td>
+          <td><span class="good-val t" data-ru="0₸ (после запуска)" data-kz="0₸ (іске қосылғаннан кейін)">0₸ (после запуска)</span></td>
+        </tr>
+        <tr>
+          <td class="t" data-ru="Настройка под ваш склад" data-kz="Қоймаңызға бейімдеу">Настройка под ваш склад</td>
+          <td><span class="bad-val t" data-ru="40-60% совпадений" data-kz="40-60% сәйкестік">40-60% совпадений</span></td>
+          <td><span class="good-val">100%</span></td>
+        </tr>
+        <tr>
+          <td class="t" data-ru="Владелец системы" data-kz="Жүйенің иесі">Владелец системы</td>
+          <td><span class="bad-val t" data-ru="Вендор (не вы)" data-kz="Вендор (сіз емес)">Вендор (не вы)</span></td>
+          <td><span class="good-val t" data-ru="Вы (полностью)" data-kz="Сіз (толықтай)">Вы (полностью)</span></td>
+        </tr>
+        <tr>
+          <td class="t" data-ru="Что если вендор закроется?" data-kz="Вендор жабылса не болады?">Что если вендор закроется?</td>
+          <td><span class="bad-val t" data-ru="Потеряете всё" data-kz="Бәрін жоғалтасыз">Потеряете всё</span></td>
+          <td><span class="good-val t" data-ru="Ничего — код ваш" data-kz="Ештеңе — код сіздікі">Ничего — код ваш</span></td>
+        </tr>
+        <tr>
+          <td class="t" data-ru="Срок сдачи" data-kz="Тапсыру мерзімі">Срок сдачи</td>
+          <td><span class="t" data-ru="Сразу (но не ваше)" data-kz="Бірден (бірақ сіздікі емес)">Сразу (но не ваше)</span></td>
+          <td><span class="good-val t" data-ru="1 месяц — навсегда ваше" data-kz="1 ай — мәңгілік сіздікі">1 месяц — навсегда ваше</span></td>
+        </tr>
+        <tr>
+          <td class="t" data-ru="Обновления и доработки" data-kz="Жаңартулар мен өзгерістер">Обновления и доработки</td>
+          <td><span class="bad-val t" data-ru="По графику вендора" data-kz="Вендордың кестесімен">По графику вендора</span></td>
+          <td><span class="good-val t" data-ru="Когда нужно вам" data-kz="Сізге қажет кезде">Когда нужно вам</span></td>
+        </tr>
+        <tr>
+          <td class="t" data-ru="Поддержка" data-kz="Қолдау">Поддержка</td>
+          <td><span class="bad-val t" data-ru="Тикет → 3-5 дней" data-kz="Тикет → 3-5 күн">Тикет → 3-5 дней</span></td>
+          <td><span class="good-val t" data-ru="Прямой разработчик" data-kz="Тікелей әзірлеуші">Прямой разработчик</span></td>
+        </tr>
+        <tr>
+          <td class="t" data-ru="Итог за 3 года" data-kz="3 жылдағы жиынтық">Итог за 3 года</td>
+          <td><span class="bad-val t" data-ru="1 800 000₸+ потрачено" data-kz="1 800 000₸+ жұмсалды">1 800 000₸+ потрачено</span></td>
+          <td><span class="good-val t" data-ru="Платите 1 раз, экономите годами" data-kz="1 рет төлейсіз, жылдар бойы үнемдейсіз">Платите 1 раз, экономите годами</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- SPEED SECTION -->
+<section class="section gray" id="speed">
+  <div class="container">
+    <div class="text-center mb-32">
+      <span class="section-badge t" data-ru="⚡ СРОКИ" data-kz="⚡ МЕРЗІМДЕР">⚡ СРОКИ</span>
+      <h2 class="section-title">
+        <span class="t" data-ru="Как мы работаем" data-kz="Біз қалай жұмыс жасаймыз">Как мы работаем</span><br>
+        <span class="t" data-ru="и почему так быстро" data-kz="және неліктен осыншалықты жылдам">и почему так быстро</span>
+      </h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <span class="step-week t" data-ru="День 1-3" data-kz="1-3 күн">День 1-3</span>
+        <h3 class="t" data-ru="Брифинг и ТЗ" data-kz="Брифинг және ТЗ">Брифинг и ТЗ</h3>
+        <p class="t" data-ru="Изучаем ваш склад, процессы, проблемы. Составляем техническое задание под ваши нужды." data-kz="Сіздің қоймаңызды, процестерді, мәселелерді зерттейміз. Сіздің қажеттіліктеріңізге техникалық тапсырма жасаймыз.">Изучаем ваш склад, процессы, проблемы. Составляем техническое задание под ваши нужды.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <span class="step-week t" data-ru="Нед. 1-2" data-kz="1-2 апта">Нед. 1-2</span>
+        <h3 class="t" data-ru="Дизайн и архитектура" data-kz="Дизайн және архитектура">Дизайн и архитектура</h3>
+        <p class="t" data-ru="UI/UX всех экранов. Структура базы данных, API. Показываем прототип — согласовываем до строки кода." data-kz="Барлық экрандардың UI/UX дизайны. Дерекқор құрылымы, API. Прототипті көрсетеміз — кодты жазбас бұрын келісеміз.">UI/UX всех экранов. Структура базы данных, API. Показываем прототип — согласовываем до строки кода.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <span class="step-week t" data-ru="Нед. 2-4" data-kz="2-4 апта">Нед. 2-4</span>
+        <h3 class="t" data-ru="Разработка" data-kz="Әзірлеу">Разработка</h3>
+        <p class="t" data-ru="Кодим дашборд, учёт, приём/отгрузку, аналитику, уведомления. Еженедельные демо — следите за прогрессом." data-kz="Дашборд, есеп, қабылдау/жеткізу, аналитика, хабарламаларды кодтаймыз. Апта сайын демо — прогресті бақылайсыз.">Кодим дашборд, учёт, приём/отгрузку, аналитику, уведомления. Еженедельные демо — следите за прогрессом.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <span class="step-week t" data-ru="Нед. 4" data-kz="4 апта">Нед. 4</span>
+        <h3 class="t" data-ru="Тест и запуск" data-kz="Тест және іске қосу">Тест и запуск</h3>
+        <p class="t" data-ru="QA, обучение сотрудников, деплой на ваш сервер. 30 дней гарантийной поддержки после сдачи." data-kz="QA, қызметкерлерді оқыту, сіздің серверге деплой. Тапсырғаннан кейін 30 күн кепілдік қолдауы.">QA, обучение сотрудников, деплой на ваш сервер. 30 дней гарантийной поддержки после сдачи.</p>
+      </div>
+    </div>
+
+    <div class="speed-banner">
+      <h3 class="t" data-ru="То, что другие делают 3–6 месяцев — мы делаем за 1 месяц" data-kz="Басқалар 3–6 айда жасайтынды — біз 1 айда жасаймыз">То, что другие делают 3–6 месяцев — мы делаем за 1 месяц</h3>
+      <div class="speed-vs">
+        <div class="speed-block bad">
+          <div class="num">6 мес.</div>
+          <small class="t" data-ru="Другие компании" data-kz="Басқа компаниялар">Другие компании</small>
+        </div>
+        <div class="vs-arrow">→</div>
+        <div class="speed-block good">
+          <div class="num">1 мес.</div>
+          <small class="t" data-ru="Max Snyz" data-kz="Max Snyz">Max Snyz</small>
+        </div>
+      </div>
+      <p class="mt-16 t" data-ru="16 лет опыта + готовые модули + интенсивная разработка = фиксированный дедлайн, который мы соблюдаем." data-kz="16 жыл тәжірибе + дайын модульдер + қарқынды әзірлеу = ұстайтын бекітілген дедлайн.">16 лет опыта + готовые модули + интенсивная разработка = фиксированный дедлайн, который мы соблюдаем.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-32">
+      <span class="section-badge t" data-ru="🏆 ПОЧЕМУ МЫ" data-kz="🏆 НЕЛІКТЕН БІЗ">🏆 ПОЧЕМУ МЫ</span>
+      <h2 class="section-title">
+        <span class="t" data-ru="Опыт + скорость" data-kz="Тәжірибе + жылдамдық">Опыт + скорость</span><br>
+        <span class="t" data-ru="= ваш результат" data-kz="= сіздің нәтижеңіз">= ваш результат</span>
+      </h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-icon">⚡</div>
+        <div>
+          <h3 class="t" data-ru="16 лет — это скорость" data-kz="16 жыл — бұл жылдамдық">16 лет — это скорость</h3>
+          <p class="t" data-ru="Опыт позволяет не тратить время на «как это сделать». Мы уже знаем как. Готовые модули + накопленная база = в 3x быстрее новичков." data-kz="Тәжірибе «мұны қалай жасауға болады» деген сұраққа уақыт жоғалтпауға мүмкіндік береді. Біз қалай жасау керектігін білеміз. Дайын модульдер + база = жаңадан бастаушылардан 3 есе жылдам.">Опыт позволяет не тратить время на «как это сделать». Мы уже знаем как. Готовые модули + накопленная база = в 3x быстрее новичков.</p>
+        </div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🎯</div>
+        <div>
+          <h3 class="t" data-ru="100% под ваши процессы" data-kz="100% сіздің процестеріңізге арналған">100% под ваши процессы</h3>
+          <p class="t" data-ru="Не адаптируетесь к системе — система адаптируется к вам. Изучаем ваш склад перед началом работы." data-kz="Жүйеге бейімделмейсіз — жүйе сізге бейімделеді. Жұмысты бастамас бұрын қоймаңызды зерттейміз.">Не адаптируетесь к системе — система адаптируется к вам. Изучаем ваш склад перед началом работы.</p>
+        </div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🔐</div>
+        <div>
+          <h3 class="t" data-ru="Исходный код — ваш" data-kz="Бастапқы код — сіздікі">Исходный код — ваш</h3>
+          <p class="t" data-ru="Передаём весь код после сдачи. Хотите — дорабатывайте сами, хотите — через нас. Никакой зависимости от нас." data-kz="Тапсырғаннан кейін барлық кодты береміз. Қаласаңыз — өзіңіз жетілдіріңіз, қаласаңыз — біз арқылы. Бізге тәуелділік жоқ.">Передаём весь код после сдачи. Хотите — дорабатывайте сами, хотите — через нас. Никакой зависимости от нас.</p>
+        </div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">📞</div>
+        <div>
+          <h3 class="t" data-ru="Прямая связь, без менеджеров" data-kz="Тікелей байланыс, менеджерсіз">Прямая связь, без менеджеров</h3>
+          <p class="t" data-ru="Общаетесь напрямую с разработчиком. Никаких тикетов, никаких «передам команде». Решения — быстро." data-kz="Тікелей әзірлеушімен сөйлесесіз. Тикет жоқ, «командаға жеткіземін» жоқ. Шешімдер — жылдам.">Общаетесь напрямую с разработчиком. Никаких тикетов, никаких «передам команде». Решения — быстро.</p>
+        </div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">💳</div>
+        <div>
+          <h3 class="t" data-ru="Поэтапная оплата" data-kz="Кезең-кезеңмен төлем">Поэтапная оплата</h3>
+          <p class="t" data-ru="Платите по итогам каждого этапа — только за реально сделанную работу. Первый платёж только после демо прототипа." data-kz="Әр кезеңнің нәтижесі бойынша төлейсіз — тек нақты жасалған жұмыс үшін. Бірінші төлем прототиптің демосынан кейін ғана.">Платите по итогам каждого этапа — только за реально сделанную работу. Первый платёж только после демо прототипа.</p>
+        </div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🛡️</div>
+        <div>
+          <h3 class="t" data-ru="30 дней гарантии" data-kz="30 күн кепілдігі">30 дней гарантии</h3>
+          <p class="t" data-ru="После запуска — месяц бесплатной поддержки и правок. Всё должно работать так, как вы хотели. Иначе — исправляем." data-kz="Іске қосылғаннан кейін — бір ай тегін қолдау және түзетулер. Бәрі сіз қалағандай жұмыс істеуі тиіс. Болмаса — түзетеміз.">После запуска — месяц бесплатной поддержки и правок. Всё должно работать так, как вы хотели. Иначе — исправляем.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="container">
+    <h2 class="t" data-ru="Готовы автоматизировать свой склад?" data-kz="Қоймаңызды автоматтандыруға дайынсыз ба?">Готовы автоматизировать свой склад?</h2>
+    <p class="t" data-ru="Расскажите о своём складе — и я подготовлю точное коммерческое предложение в течение 24 часов. Бесплатно." data-kz="Қоймаңыз туралы айтыңыз — мен 24 сағат ішінде нақты коммерциялық ұсыныс дайындаймын. Тегін.">Расскажите о своём складе — и я подготовлю точное коммерческое предложение в течение 24 часов. Бесплатно.</p>
+    <a href="mailto:makhsatsaniyaz@gmail.com" class="btn-primary" style="font-size:18px; padding: 16px 42px;" data-ru-href="mailto:makhsatsaniyaz@gmail.com?subject=Склад - хочу систему&body=Привет! Хочу обсудить систему управления складом. Мой склад: " data-kz-href="mailto:makhsatsaniyaz@gmail.com?subject=Қойма - жүйе керек&body=Сәлем! Қойма басқару жүйесін талқылағым келеді. Менің қоймам: ">
+      <span class="t" data-ru="📩 Написать сейчас" data-kz="📩 Қазір жазу">📩 Написать сейчас</span>
+    </a>
+    <a href="https://wa.me/77086279544" target="_blank" class="btn-whatsapp">
+      <span>💬</span>
+      <span class="t" data-ru="Написать в WhatsApp" data-kz="WhatsApp-қа жазу">Написать в WhatsApp</span>
+      <span class="wa-num">+7 708 627 9544</span>
+    </a>
+    <div class="cta-contacts">
+      <a href="mailto:makhsatsaniyaz@gmail.com" class="contact-pill">
+        <span class="ico">✉️</span>
+        <span>makhsatsaniyaz@gmail.com</span>
+      </a>
+      <a href="https://wa.me/77086279544" target="_blank" class="contact-pill">
+        <span class="ico">📱</span>
+        <span>+7 708 627 9544</span>
+      </a>
+      <a href="https://makhsat.com" target="_blank" class="contact-pill">
+        <span class="ico">🌐</span>
+        <span>makhsat.com</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="t" data-ru="© 2026 Max Snyz (Makhsat) — Разработка систем управления для бизнеса" data-kz="© 2026 Max Snyz (Makhsat) — Бизнеске арналған басқару жүйелерін әзірлеу">© 2026 Max Snyz (Makhsat) — Разработка систем управления для бизнеса</div>
+  <div style="margin-top:6px"><a href="https://makhsat.com">makhsat.com</a></div>
+</footer>
+
+<script>
+  let currentLang = 'ru';
+
+  function setLang(lang) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.lang-btn.' + lang).classList.add('active');
+
+    // update all .t elements
+    document.querySelectorAll('.t[data-' + lang + ']').forEach(el => {
+      el.textContent = el.getAttribute('data-' + lang);
+    });
+
+    // update elements with href variants
+    document.querySelectorAll('[data-' + lang + '-href]').forEach(el => {
+      el.href = el.getAttribute('data-' + lang + '-href');
+    });
+
+    // update title
+    const titleEl = document.querySelector('title');
+    if (titleEl && titleEl.getAttribute('data-' + lang)) {
+      titleEl.textContent = titleEl.getAttribute('data-' + lang);
+    }
+
+    // Update hero h1 special case
+    updateHeroH1(lang);
+
+    document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+  }
+
+  function updateHeroH1(lang) {
+    const h1 = document.querySelector('.hero h1');
+    if (!h1) return;
+    const spans = h1.querySelectorAll('.t');
+    spans.forEach(s => {
+      s.textContent = s.getAttribute('data-' + lang) || '';
+    });
+  }
+
+  // init
+  setLang('ru');
+</script>
+</body>
+</html>
